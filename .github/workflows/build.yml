@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Clone Reloc v1.0.7
         run: git clone --depth 1 --branch v1.0.7 https://github.com/Reukix/Reloc.git reloc
@@ -19,6 +19,13 @@ jobs:
           wget -q -O reloc/Reloc/Resources/MFi/certificate.p7b https://raw.githubusercontent.com/fushengan123/reloc-ipa-build/main/Reloc/Resources/MFi/certificate.p7b
           wget -q -O reloc/Reloc/Resources/MFi/identity.pk8 https://raw.githubusercontent.com/fushengan123/reloc-ipa-build/main/Reloc/Resources/MFi/identity.pk8
           ls -l reloc/Reloc/Resources/MFi
+
+      - name: Apply real-location refill patch
+        run: |
+          cd reloc
+          patch -p1 --dry-run < ../restore-patch/restore-real-location.patch
+          patch -p1 < ../restore-patch/restore-real-location.patch
+          grep -n location_refill_sent Reloc/Core/Swift/AccessoryLocationSession.swift
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -44,6 +51,6 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: Reloc-1.0.7-unsigned
+          name: Reloc-1.0.7-restore
           path: reloc/build/Reloc.ipa
           if-no-files-found: error
