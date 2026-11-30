@@ -10,6 +10,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
     steps:
+      - uses: actions/checkout@v4
       - name: Clone Reloc v1.0.7
         run: git clone --depth 1 --branch v1.0.7 https://github.com/Reukix/Reloc.git reloc
 
@@ -23,8 +24,9 @@ jobs:
       - name: Apply real-location refill patch
         run: |
           cd reloc
-          patch -p1 --dry-run < ../restore-patch/restore-real-location.patch
-          patch -p1 < ../restore-patch/restore-real-location.patch
+          ls -l ../restore-patch
+          patch -p1 --batch --forward --dry-run < ../restore-patch/restore-real-location.patch
+          patch -p1 --batch --forward < ../restore-patch/restore-real-location.patch
           grep -n location_refill_sent Reloc/Core/Swift/AccessoryLocationSession.swift
 
       - name: Install XcodeGen
